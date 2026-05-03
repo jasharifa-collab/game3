@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تكنولوجيا من حولنا - لعبة تصنيف</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Tahoma", "Arial", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(255, 255, 255, 0.9), transparent 25%),
+        radial-gradient(circle at 90% 15%, rgba(250, 204, 21, 0.35), transparent 20%),
+        radial-gradient(circle at 15% 90%, rgba(34, 211, 238, 0.35), transparent 24%),
+        linear-gradient(135deg, #dbeafe, #fef3c7, #fce7f3);
+      color: #1f2937;
+      overflow-x: hidden;
+    }
+
+    .screen {
+      width: min(1220px, 96%);
+      margin: 0 auto;
+      padding: 24px 0 42px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .start-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .start-card {
+      width: min(760px, 96%);
+      background: rgba(255, 255, 255, 0.9);
+      border: 5px solid #ffffff;
+      border-radius: 38px;
+      padding: 34px 24px;
+      text-align: center;
+      box-shadow: 0 24px 65px rgba(15, 23, 42, 0.16);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .start-card::before,
+    .start-card::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.28;
+    }
+
+    .start-card::before {
+      width: 180px;
+      height: 180px;
+      background: #38bdf8;
+      top: -75px;
+      right: -60px;
+    }
+
+    .start-card::after {
+      width: 170px;
+      height: 170px;
+      background: #fb7185;
+      bottom: -70px;
+      left: -60px;
+    }
+
+    .start-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .big-icon-row {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .big-icon {
+      width: 82px;
+      height: 82px;
+      border-radius: 26px;
+      display: grid;
+      place-items: center;
+      font-size: 42px;
+      background: #eff6ff;
+      border: 3px solid #bfdbfe;
+      animation: floatIcon 2.4s ease-in-out infinite;
+    }
+
+    .big-icon:nth-child(2) { animation-delay: .2s; background: #fef3c7; border-color: #fde68a; }
+    .big-icon:nth-child(3) { animation-delay: .4s; background: #ecfdf5; border-color: #bbf7d0; }
+
+    @keyframes floatIcon {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-9px); }
+    }
+
+    h1 {
+      font-size: clamp(34px, 5vw, 58px);
+      color: #0f766e;
+      margin-bottom: 12px;
+    }
+
+    .lead {
+      font-size: clamp(18px, 2.4vw, 25px);
+      color: #374151;
+      line-height: 1.8;
+      margin-bottom: 20px;
+    }
+
+    .start-tips {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 18px 0 24px;
+    }
+
+    .tip-card {
+      background: #ffffff;
+      border: 2px solid #e5e7eb;
+      border-radius: 22px;
+      padding: 14px 10px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #374151;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    .primary-btn,
+    .secondary-btn,
+    .finish-btn,
+    .continue-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 13px 25px;
+      font-size: 19px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, #16a34a, #0f766e);
+      color: #fff;
+      box-shadow: 0 12px 25px rgba(22, 163, 74, 0.25);
+    }
+
+    .secondary-btn {
+      background: #f97316;
+      color: #fff;
+    }
+
+    .finish-btn {
+      background: #16a34a;
+      color: #fff;
+    }
+
+    .finish-btn.locked {
+      background: #9ca3af;
+    }
+
+    .continue-btn {
+      background: #2563eb;
+      color: #fff;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 9px 20px rgba(0, 0, 0, 0.18);
+    }
+
+    .hero {
+      background: rgba(255, 255, 255, 0.88);
+      border: 4px solid #ffffff;
+      border-radius: 30px;
+      padding: 20px;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .hero h1 {
+      text-align: right;
+      margin-bottom: 8px;
+    }
+
+    .instructions {
+      font-size: clamp(17px, 2.1vw, 22px);
+      line-height: 1.8;
+      color: #374151;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: #111827;
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 12px 10px;
+      text-align: center;
+      box-shadow: 0 8px 18px rgba(17, 24, 39, 0.16);
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    .stat-value {
+      display: block;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .top-actions {
+      margin-top: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 18px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 16px;
+      border: 2px solid #ffffff;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #22c55e, #14b8a6, #3b82f6);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.65fr;
+      gap: 22px;
+      margin-top: 24px;
+      align-items: start;
+    }
+
+    .cards-panel,
+    .zones-panel,
+    .mission-panel {
+      background: rgba(255, 255, 255, 0.80);
+      border: 3px solid #ffffff;
+      border-radius: 28px;
+      padding: 18px;
+      box-shadow: 0 16px 35px rgba(15, 23, 42, 0.10);
+    }
+
+    .mission-panel {
+      margin-top: 16px;
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
+    .mission-title {
+      font-size: 20px;
+      color: #92400e;
+      margin-bottom: 8px;
+    }
+
+    .mission-text {
+      font-size: 17px;
+      color: #78350f;
+      line-height: 1.7;
+    }
+
+    .panel-title {
+      font-size: 24px;
+      color: #0f172a;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .cards-container {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(110px, 1fr));
+      gap: 13px;
+      min-height: 420px;
+    }
+
+    .tool-card {
+      background: #ffffff;
+      border: 3px solid #dbeafe;
+      border-radius: 23px;
+      min-height: 118px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: grab;
+      user-select: none;
+      box-shadow: 0 10px 18px rgba(59, 130, 246, 0.12);
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+      touch-action: none;
+      position: relative;
+    }
+
+    .tool-card::after {
+      content: "اسحبني";
+      position: absolute;
+      top: 7px;
+      left: 8px;
+      font-size: 11px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      padding: 3px 7px;
+      border-radius: 999px;
+      font-weight: bold;
+    }
+
+    .tool-card:hover {
+      transform: translateY(-4px) rotate(-1deg);
+      border-color: #60a5fa;
+      box-shadow: 0 14px 24px rgba(59, 130, 246, 0.18);
+    }
+
+    .tool-card.dragging {
+      opacity: 0.72;
+      transform: scale(1.07);
+      border-color: #f97316;
+    }
+
+    .tool-card.correct {
+      cursor: default;
+      border-color: #22c55e;
+      background: #ecfdf5;
+      box-shadow: 0 10px 18px rgba(34, 197, 94, 0.18);
+      animation: correctPop 0.28s ease;
+    }
+
+    .tool-card.correct::after {
+      content: "صحيح ✓";
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    @keyframes correctPop {
+      0% { transform: scale(.9); }
+      70% { transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
+
+    .tool-icon {
+      font-size: 43px;
+      line-height: 1;
+    }
+
+    .tool-name {
+      font-size: 18px;
+      font-weight: 900;
+      color: #111827;
+      text-align: center;
+    }
+
+    .zones-container {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+    }
+
+    .drop-zone {
+      min-height: 500px;
+      border: 4px dashed #94a3b8;
+      border-radius: 30px;
+      padding: 13px;
+      background: rgba(255, 255, 255, 0.72);
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .drop-zone::before {
+      position: absolute;
+      inset: auto 0 12px 0;
+      text-align: center;
+      font-size: 70px;
+      opacity: 0.08;
+      pointer-events: none;
+    }
+
+    .home::before { content: "🏠"; }
+    .school::before { content: "🏫"; }
+    .street::before { content: "🛣️"; }
+
+    .drop-zone.active {
+      transform: scale(1.025);
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+
+    .drop-zone.correct-flash {
+      border-color: #22c55e;
+      background: #dcfce7;
+    }
+
+    .drop-zone.wrong-flash {
+      border-color: #ef4444;
+      background: #fee2e2;
+    }
+
+    .zone-header {
+      text-align: center;
+      margin-bottom: 12px;
+      padding: 13px 8px;
+      border-radius: 22px;
+      font-size: 24px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .home .zone-header { background: linear-gradient(135deg, #ef4444, #f97316); }
+    .school .zone-header { background: linear-gradient(135deg, #7c3aed, #2563eb); }
+    .street .zone-header { background: linear-gradient(135deg, #0ea5e9, #14b8a6); }
+
+    .zone-items {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      align-items: start;
+      position: relative;
+      z-index: 1;
+    }
+
+    .zone-items .tool-card {
+      min-height: 94px;
+      border-radius: 18px;
+    }
+
+    .zone-items .tool-icon {
+      font-size: 34px;
+    }
+
+    .zone-items .tool-name {
+      font-size: 16px;
+    }
+
+    .zone-placeholder {
+      text-align: center;
+      color: #64748b;
+      font-size: 16px;
+      padding: 22px 8px;
+      line-height: 1.7;
+      border: 2px dashed #cbd5e1;
+      border-radius: 18px;
+      background: rgba(248, 250, 252, 0.75);
+    }
+
+    .toast {
+      position: fixed;
+      right: 50%;
+      top: 18px;
+      transform: translateX(50%) translateY(-120px);
+      background: #111827;
+      color: #fff;
+      padding: 13px 22px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: bold;
+      box-shadow: 0 15px 30px rgba(15, 23, 42, 0.2);
+      z-index: 70;
+      transition: transform .25s ease;
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translateX(50%) translateY(0);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal-box {
+      width: min(560px, 95%);
+      background: #ffffff;
+      border-radius: 32px;
+      padding: 30px 23px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+      animation: pop 0.28s ease;
+      border: 4px solid #fff;
+    }
+
+    @keyframes pop {
+      from { transform: scale(0.86); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-icon {
+      font-size: 62px;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 31px;
+      color: #0f766e;
+      margin-bottom: 10px;
+    }
+
+    .modal-text {
+      font-size: 21px;
+      line-height: 1.8;
+      color: #374151;
+      margin-bottom: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stars {
+      font-size: 42px;
+      letter-spacing: 5px;
+      margin: 8px 0 15px;
+    }
+
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 16px;
+      top: -20px;
+      animation: fall 1.7s linear forwards;
+      z-index: 80;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid,
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero h1,
+      .instructions {
+        text-align: center;
+      }
+
+      .cards-container {
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        min-height: auto;
+      }
+
+      .zones-container {
+        grid-template-columns: 1fr;
+      }
+
+      .drop-zone {
+        min-height: 270px;
+      }
+
+      .zone-items {
+        grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      }
+    }
+
+    @media (max-width: 620px) {
+      .start-tips,
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .cards-container {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .tool-card {
+        min-height: 112px;
+      }
+
+      .tool-icon {
+        font-size: 36px;
+      }
+
+      .tool-name {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="start-screen" id="startScreen">
+    <div class="start-card">
+      <div class="big-icon-row">
+        <div class="big-icon">🏠</div>
+        <div class="big-icon">🏫</div>
+        <div class="big-icon">🛣️</div>
+      </div>
+      <h1>تكنولوجيا من حولنا</h1>
+      <p class="lead">مهمتك أن تساعد البطاقات في الوصول إلى مكانها الصحيح. صنّف الأدوات حسب المكان الذي نستخدمها فيه غالبًا.</p>
+      <div class="start-tips">
+        <div class="tip-card">اسحب البطاقة</div>
+        <div class="tip-card">ضعها في المكان المناسب</div>
+        <div class="tip-card">اجمع النجوم</div>
+      </div>
+      <button class="primary-btn" onclick="startGame()">ابدأ اللعب 🚀</button>
+    </div>
+  </section>
+
+  <div class="screen hidden" id="gameScreen">
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <h1>تكنولوجيا من حولنا</h1>
+          <p class="instructions">اسحب كل أداة إلى المكان المناسب: <strong>البيت</strong> / <strong>المدرسة</strong> / <strong>الشارع</strong>.</p>
+        </div>
+        <div class="stats">
+          <div class="stat-card">
+            <span class="stat-label">تم التصنيف</span>
+            <span class="stat-value" id="counter">0/10</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">المحاولات</span>
+            <span class="stat-value" id="attempts">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">النجوم</span>
+            <span class="stat-value" id="starsCount">⭐ 3</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="top-actions">
+        <button class="secondary-btn" onclick="restartGame()">إعادة اللعب 🔄</button>
+        <button class="finish-btn locked" id="finishBtn">إنهاء</button>
+      </div>
+    </section>
+
+    <main class="main-grid">
+      <div>
+        <section class="cards-panel">
+          <h2 class="panel-title">بطاقات الأدوات</h2>
+          <div class="cards-container" id="cardsContainer"></div>
+        </section>
+
+        <section class="mission-panel">
+          <h3 class="mission-title">🎯 مهمة الطالب</h3>
+          <p class="mission-text">فكّر أين نرى هذه الأداة غالبًا، ثم اسحبها للمكان الصحيح. بعض الأدوات قد تُستخدم في أكثر من مكان، لكن اختر الاستخدام الأكثر شيوعًا في هذه اللعبة.</p>
+        </section>
+      </div>
+
+      <section class="zones-panel">
+        <h2 class="panel-title">مناطق التصنيف</h2>
+        <div class="zones-container">
+          <div class="drop-zone home" data-zone="home">
+            <div class="zone-header">🏠 البيت</div>
+            <div class="zone-items" id="homeItems">
+              <div class="zone-placeholder">ضع هنا أدوات البيت</div>
+            </div>
+          </div>
+
+          <div class="drop-zone school" data-zone="school">
+            <div class="zone-header">🏫 المدرسة</div>
+            <div class="zone-items" id="schoolItems">
+              <div class="zone-placeholder">ضع هنا أدوات المدرسة</div>
+            </div>
+          </div>
+
+          <div class="drop-zone street" data-zone="street">
+            <div class="zone-header">🛣️ الشارع</div>
+            <div class="zone-items" id="streetItems">
+              <div class="zone-placeholder">ضع هنا أدوات الشارع</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast">رسالة</div>
+
+  <div class="modal-overlay" id="hintLayer">
+    <div class="modal-box">
+      <div class="modal-icon">💡</div>
+      <h2 class="modal-title">فكّر مرة أخرى</h2>
+      <p class="modal-text" id="hintText">اسأل نفسك: أين تُستخدم هذه الأداة غالبًا؟</p>
+      <button class="continue-btn" onclick="closeModal('hintLayer')">متابعة</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="summaryLayer">
+    <div class="modal-box">
+      <div class="modal-icon">🏆</div>
+      <h2 class="modal-title">ممتاز!</h2>
+      <div class="stars" id="finalStars">⭐⭐⭐</div>
+      <p class="modal-text" id="summaryText">صنّفتَ 10 من 10 بشكل صحيح.</p>
+      <div class="modal-actions">
+        <button class="secondary-btn" onclick="restartGame()">إعادة</button>
+        <button class="finish-btn" onclick="finishGame()">إنهاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="tryAgainLayer">
+    <div class="modal-box">
+      <div class="modal-icon">🙂</div>
+      <h2 class="modal-title">لم تنتهِ المهمة بعد</h2>
+      <p class="modal-text">ما زالت هناك بطاقات غير مصنفة. أكمل التصنيف لتحصل على النتيجة النهائية.</p>
+      <button class="continue-btn" onclick="closeModal('tryAgainLayer')">متابعة</button>
+    </div>
+  </div>
+
+  <script>
+    const tools = [
+      { id: "fridge", name: "ثلاجة", icon: "🧊", zone: "home", hint: "الثلاجة نستخدمها غالبًا في البيت لحفظ الطعام." },
+      { id: "washer", name: "غسالة", icon: "🧺", zone: "home", hint: "الغسالة من أدوات البيت، وتساعدنا في تنظيف الملابس." },
+      { id: "tv", name: "تلفاز", icon: "📺", zone: "home", hint: "التلفاز نراه غالبًا في البيت للترفيه ومتابعة البرامج." },
+      { id: "phone", name: "هاتف", icon: "📱", zone: "home", hint: "في هذه اللعبة سنضع الهاتف مع أدوات البيت لأنه يُستخدم كثيرًا للتواصل من المنزل." },
+      { id: "computer", name: "حاسوب", icon: "💻", zone: "school", hint: "الحاسوب يساعد الطلاب والمعلمين في التعلم والبحث." },
+      { id: "printer", name: "طابعة", icon: "🖨️", zone: "school", hint: "الطابعة تُستخدم في المدرسة لطباعة الأوراق والأنشطة." },
+      { id: "projector", name: "عارض", icon: "📽️", zone: "school", hint: "العارض يساعد المعلم على عرض الدرس أمام الطلاب." },
+      { id: "traffic", name: "إشارة مرور", icon: "🚦", zone: "street", hint: "إشارة المرور موجودة في الشارع لتنظيم حركة السيارات والمشاة." },
+      { id: "car", name: "سيارة", icon: "🚗", zone: "street", hint: "السيارة نستخدمها غالبًا في الشارع للتنقل." },
+      { id: "camera", name: "كاميرا مراقبة", icon: "📹", zone: "street", hint: "كاميرات المراقبة قد نراها في الشارع للمساعدة في الأمان والتنظيم." }
+    ];
+
+    const startScreen = document.getElementById("startScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const cardsContainer = document.getElementById("cardsContainer");
+    const counter = document.getElementById("counter");
+    const attemptsEl = document.getElementById("attempts");
+    const starsCount = document.getElementById("starsCount");
+    const progressFill = document.getElementById("progressFill");
+    const finishBtn = document.getElementById("finishBtn");
+    const dropZones = document.querySelectorAll(".drop-zone");
+    const toast = document.getElementById("toast");
+    const hintText = document.getElementById("hintText");
+    const finalStars = document.getElementById("finalStars");
+    const summaryText = document.getElementById("summaryText");
+
+    let correctCount = 0;
+    let attempts = 0;
+    let mistakes = 0;
+    let draggedCard = null;
+    let toastTimer;
+
+    function startGame() {
+      startScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+      playStartSound();
+    }
+
+    function shuffle(array) {
+      return [...array].sort(() => Math.random() - 0.5);
+    }
+
+    function buildCards() {
+      cardsContainer.innerHTML = "";
+      shuffle(tools).forEach(tool => {
+        const card = document.createElement("div");
+        card.className = "tool-card";
+        card.draggable = true;
+        card.id = tool.id;
+        card.dataset.zone = tool.zone;
+        card.dataset.hint = tool.hint;
+        card.innerHTML = `
+          <div class="tool-icon">${tool.icon}</div>
+          <div class="tool-name">${tool.name}</div>
+        `;
+
+        card.addEventListener("dragstart", handleDragStart);
+        card.addEventListener("dragend", handleDragEnd);
+
+        card.addEventListener("touchstart", handleTouchStart, { passive: false });
+        card.addEventListener("touchmove", handleTouchMove, { passive: false });
+        card.addEventListener("touchend", handleTouchEnd);
+
+        cardsContainer.appendChild(card);
+      });
+    }
+
+    function handleDragStart(e) {
+      if (this.classList.contains("correct")) return;
+      draggedCard = this;
+      this.classList.add("dragging");
+      e.dataTransfer.setData("text/plain", this.id);
+    }
+
+    function handleDragEnd() {
+      this.classList.remove("dragging");
+      draggedCard = null;
+    }
+
+    dropZones.forEach(zone => {
+      zone.addEventListener("dragover", e => {
+        e.preventDefault();
+        zone.classList.add("active");
+      });
+
+      zone.addEventListener("dragleave", () => {
+        zone.classList.remove("active");
+      });
+
+      zone.addEventListener("drop", e => {
+        e.preventDefault();
+        zone.classList.remove("active");
+        const cardId = e.dataTransfer.getData("text/plain");
+        const card = document.getElementById(cardId);
+        checkDrop(card, zone);
+      });
+    });
+
+    function checkDrop(card, zone) {
+      if (!card || card.classList.contains("correct")) return;
+
+      attempts++;
+      attemptsEl.textContent = attempts;
+
+      const correctZone = card.dataset.zone;
+      const selectedZone = zone.dataset.zone;
+
+      if (correctZone === selectedZone) {
+        correctDrop(card, zone);
+      } else {
+        wrongDrop(card, zone);
+      }
+    }
+
+    function correctDrop(card, zone) {
+      removePlaceholder(zone);
+      zone.querySelector(".zone-items").appendChild(card);
+      card.classList.add("correct");
+      card.draggable = false;
+      correctCount++;
+      updateStats();
+      playSuccessSound();
+      showToast("إجابة صحيحة! رائع 👏");
+
+      zone.classList.add("correct-flash");
+      setTimeout(() => zone.classList.remove("correct-flash"), 450);
+
+      if (correctCount === tools.length) {
+        finishBtn.classList.remove("locked");
+        createConfetti();
+        playWinSound();
+        setTimeout(showSummary, 650);
+      }
+    }
+
+    function wrongDrop(card, zone) {
+      mistakes++;
+      updateStats();
+      playErrorSound();
+      zone.classList.add("wrong-flash");
+      setTimeout(() => zone.classList.remove("wrong-flash"), 450);
+      card.animate([
+        { transform: "translateX(0)" },
+        { transform: "translateX(12px)" },
+        { transform: "translateX(-12px)" },
+        { transform: "translateX(0)" }
+      ], { duration: 280, iterations: 1 });
+      hintText.textContent = card.dataset.hint || "اسأل نفسك: أين تُستخدم هذه الأداة غالبًا؟";
+      openModal("hintLayer");
+    }
+
+    function removePlaceholder(zone) {
+      const placeholder = zone.querySelector(".zone-placeholder");
+      if (placeholder) placeholder.remove();
+    }
+
+    function getStars() {
+      if (mistakes === 0) return 3;
+      if (mistakes <= 3) return 2;
+      return 1;
+    }
+
+    function updateStats() {
+      counter.textContent = `${correctCount}/${tools.length}`;
+      const progress = (correctCount / tools.length) * 100;
+      progressFill.style.width = progress + "%";
+      const stars = getStars();
+      starsCount.textContent = "⭐ " + stars;
+    }
+
+    finishBtn.addEventListener("click", () => {
+      if (correctCount < tools.length) {
+        playErrorSound();
+        openModal("tryAgainLayer");
+      } else {
+        showSummary();
+      }
+    });
+
+    function showSummary() {
+      const stars = getStars();
+      finalStars.textContent = "⭐".repeat(stars) + "☆".repeat(3 - stars);
+      summaryText.textContent = `صنّفتَ ${correctCount} من ${tools.length} بشكل صحيح. عدد المحاولات: ${attempts}.`;
+      openModal("summaryLayer");
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 1200);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("show");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("show");
+    }
+
+    function restartGame() {
+      correctCount = 0;
+      attempts = 0;
+      mistakes = 0;
+      attemptsEl.textContent = "0";
+      finishBtn.classList.add("locked");
+      closeModal("summaryLayer");
+      closeModal("hintLayer");
+      closeModal("tryAgainLayer");
+
+      document.querySelectorAll(".zone-items").forEach(zoneItems => {
+        const parentZone = zoneItems.closest(".drop-zone");
+        const label = parentZone.classList.contains("home") ? "أدوات البيت" : parentZone.classList.contains("school") ? "أدوات المدرسة" : "أدوات الشارع";
+        zoneItems.innerHTML = `<div class="zone-placeholder">ضع هنا ${label}</div>`;
+      });
+
+      buildCards();
+      updateStats();
+      playStartSound();
+      showToast("بدأت جولة جديدة 🔄");
+    }
+
+    function finishGame() {
+      playWinSound();
+      showToast("انتهت اللعبة بنجاح! 🏆");
+      closeModal("summaryLayer");
+    }
+
+    function playStartSound() {
+      playTone(520, 0.10, "sine");
+      setTimeout(() => playTone(660, 0.10, "sine"), 90);
+      setTimeout(() => playTone(780, 0.12, "sine"), 180);
+    }
+
+    function playSuccessSound() {
+      playTone(660, 0.12, "sine");
+      setTimeout(() => playTone(880, 0.14, "sine"), 115);
+    }
+
+    function playErrorSound() {
+      playTone(210, 0.14, "square");
+      setTimeout(() => playTone(160, 0.12, "square"), 110);
+    }
+
+    function playWinSound() {
+      const notes = [523, 659, 784, 1046];
+      notes.forEach((note, i) => setTimeout(() => playTone(note, 0.12, "sine"), i * 110));
+    }
+
+    function playTone(frequency, duration, type) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      const ctx = new AudioContext();
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      oscillator.type = type;
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.07, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      oscillator.connect(gain);
+      gain.connect(ctx.destination);
+      oscillator.start();
+      oscillator.stop(ctx.currentTime + duration);
+    }
+
+    function createConfetti() {
+      const colors = ["#ef4444", "#22c55e", "#3b82f6", "#f97316", "#a855f7", "#eab308"];
+      for (let i = 0; i < 65; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti";
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = Math.random() * 0.7 + "s";
+        piece.style.borderRadius = Math.random() > 0.5 ? "50%" : "2px";
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 2600);
+      }
+    }
+
+    let touchClone = null;
+    let touchOriginal = null;
+
+    function handleTouchStart(e) {
+      if (this.classList.contains("correct")) return;
+      e.preventDefault();
+      touchOriginal = this;
+      touchClone = this.cloneNode(true);
+      touchClone.style.position = "fixed";
+      touchClone.style.width = this.offsetWidth + "px";
+      touchClone.style.pointerEvents = "none";
+      touchClone.style.zIndex = "100";
+      touchClone.style.opacity = "0.88";
+      touchClone.classList.add("dragging");
+      document.body.appendChild(touchClone);
+      moveTouchClone(e.touches[0]);
+    }
+
+    function handleTouchMove(e) {
+      if (!touchClone) return;
+      e.preventDefault();
+      moveTouchClone(e.touches[0]);
+    }
+
+    function handleTouchEnd(e) {
+      if (!touchClone || !touchOriginal) return;
+
+      const touch = e.changedTouches[0];
+      touchClone.style.display = "none";
+      const elementBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+      const zone = elementBelow ? elementBelow.closest(".drop-zone") : null;
+
+      if (zone) {
+        checkDrop(touchOriginal, zone);
+      }
+
+      touchClone.remove();
+      touchClone = null;
+      touchOriginal = null;
+    }
+
+    function moveTouchClone(touch) {
+      touchClone.style.left = touch.clientX - touchClone.offsetWidth / 2 + "px";
+      touchClone.style.top = touch.clientY - touchClone.offsetHeight / 2 + "px";
+    }
+
+    buildCards();
+    updateStats();
+  </script>
+</body>
+</html>
